@@ -1,0 +1,36 @@
+name: 功能建议
+description: 希望新增或改进的建模能力、交互或导出格式
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这个软件是“想法 + AI”做出来的，你的使用习惯对它很关键。也欢迎直接提 PR。
+  - type: textarea
+    id: need
+    attributes:
+      label: 你遇到的使用场景
+      description: 不要只写功能名，写清楚在什么情况下卡住了
+      placeholder: 在平板上做展台方案时，需要沿一条弧线阵列展柜，现在只能一个个复制
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望怎么做
+      description: 交互方式、入口位置、参考的软件都可以
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 涉及模块
+      multiple: true
+      options:
+        - 绘图与成面
+        - 推拉 / 布尔 / 曲面
+        - 参数化与尺寸标注
+        - 材质 / 灯光 / 渲染
+        - 导入导出
+        - 界面与触控操作
+        - 性能与稳定性
+        - 其他
