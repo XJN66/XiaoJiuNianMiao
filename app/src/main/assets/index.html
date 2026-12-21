@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b0e13">
-<title>小久念喵 · 参数化 + 曲面 + 直接建模</title>
+<title>小久念喵喵喵 · 参数化 + 曲面 + 直接建模</title>
 <script type="importmap">
 {
   "imports": {
-    "three": "./vendor/three.module.js",
+    "three": "./vendor/three.module.min.js",
     "three/addons/": "./vendor/addons/"
   }
 }
@@ -925,6 +925,73 @@ body.scheme-touch .dim .dim-btn{width:32px;height:32px;font-size:14px}
   .lx-card{width:min(92vw,320px);min-height:170px}
   .lx-head h1{font-size:24px}
 }
+
+/* ================= v5.1 弹性动效 · Shapr3D 式数字键盘 · 触控增强 ================= */
+:root{ --spring:cubic-bezier(.2,1.32,.36,1); }
+@keyframes spPop{0%{transform:scale(.82);opacity:0}55%{transform:scale(1.05);opacity:1}78%{transform:scale(.992)}100%{transform:scale(1)}}
+@keyframes spIn{0%{transform:translateY(12px) scale(.95);opacity:0}62%{transform:translateY(-3px) scale(1.016);opacity:1}100%{transform:translateY(0) scale(1)}}
+@keyframes spUp{0%{transform:translate(-50%,16px) scale(.9);opacity:0}62%{transform:translate(-50%,-3px) scale(1.03);opacity:1}100%{transform:translate(-50%,0) scale(1)}}
+@keyframes spRise{0%{transform:translateY(10px) scale(.97);opacity:0}62%{transform:translateY(-2px) scale(1.012);opacity:1}100%{transform:none;opacity:1}}
+@keyframes padIn{0%{transform:translateY(24px) scale(.92);opacity:0}62%{transform:translateY(-2px) scale(1.012);opacity:1}100%{transform:none;opacity:1}}
+@keyframes springSpin{0%{transform:rotate(-9deg) scale(.7);opacity:0}60%{transform:rotate(3deg) scale(1.09);opacity:1}100%{transform:rotate(0) scale(1)}}
+.lx.on .lx-card{animation:spPop .46s var(--spring) both}
+.lx.on .lx-card:nth-child(2){animation-delay:.06s}
+.lx.on .lx-card:nth-child(3){animation-delay:.12s}
+.lx.on .lx-top button{animation:springSpin .5s var(--spring) both}
+.lx.on .lx-top button:nth-child(2){animation-delay:.04s}
+.lx.on .lx-top button:nth-child(3){animation-delay:.08s}
+.lx.on .lx-top button:nth-child(4){animation-delay:.12s}
+.lx.on .lx-top button:nth-child(5){animation-delay:.16s}
+.lx-dlg.on .box{animation:spIn .34s var(--spring) both}
+.lx-dlg .seg{flex-wrap:wrap;justify-content:flex-end}
+.lx-card{transition:transform .26s var(--spring),box-shadow .26s var(--e1),border-color .2s}
+.lx-card:hover{transform:translateY(-3px) scale(1.012)}
+.lx-card:active{transform:scale(.985)}
+.toast{animation:spUp .34s var(--spring) both}
+.dim.on{animation:spUp .26s var(--spring) both}
+.menu{animation:spIn .2s var(--spring)}
+.tool:active{transform:scale(.92)}
+.tool.active svg{animation:iconPop .34s var(--spring)}
+.tb:active,.btn:active{transform:scale(.94)}
+.radial.on .ring{animation:spPop .3s var(--spring) both}
+.radial .sec{transition:transform .34s var(--spring),opacity .18s,background .14s,color .14s,border-color .14s}
+.radial.on .sec:nth-of-type(1){transition-delay:.02s}
+.radial.on .sec:nth-of-type(2){transition-delay:.05s}
+.radial.on .sec:nth-of-type(3){transition-delay:.08s}
+.radial.on .sec:nth-of-type(4){transition-delay:.11s}
+.radial.on .sec:nth-of-type(5){transition-delay:.14s}
+.radial.on .sec:nth-of-type(6){transition-delay:.17s}
+.radial.on .chips{animation:spRise .26s var(--spring) both}
+.card{transition:border-color .2s,background .2s,box-shadow .2s,transform .22s var(--spring)}
+.card:hover{transform:translateY(-1px)}
+.dim-prev{font-size:10.5px;color:#7fe0c8;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Shapr3D 式数字键盘 */
+.pad{position:fixed;z-index:160;display:none;grid-template-columns:repeat(4,minmax(48px,1fr));gap:6px;padding:9px;
+  border-radius:16px;background:rgba(13,19,27,.985);border:1px solid rgba(76,194,255,.3);
+  box-shadow:0 20px 48px rgba(0,0,0,.6);animation:padIn .22s var(--spring) both;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.pad.on{display:grid}
+.pad button{height:44px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.05);
+  color:#e8f3ff;font-size:17px;font-weight:600;cursor:pointer;
+  transition:transform .08s var(--spring),background .12s}
+.pad button:active{transform:scale(.92);background:rgba(76,194,255,.24)}
+.pad button.fn{font-size:12.5px;font-weight:500;color:#9fc4dd}
+.pad button.ok{background:#2f7ddb;border-color:transparent;color:#fff}
+.pad button.esc{background:rgba(255,92,92,.16);color:#ff9f9f;border-color:rgba(255,92,92,.32)}
+html[data-theme="light"] .pad{background:rgba(250,252,255,.99);border-color:rgba(24,120,216,.28);box-shadow:0 18px 40px rgba(20,40,70,.24)}
+html[data-theme="light"] .pad button{background:#eef3f9;border-color:#d3dfeb;color:#1d2b3a}
+/* 触控优化：更大点按区与更明确反馈 */
+body.scheme-touch .tool{min-height:48px}
+body.scheme-touch .tool svg{width:22px;height:22px}
+body.scheme-touch .tb{padding:0 9px;height:34px;min-width:34px;font-size:13px}
+body.scheme-touch .menu button{padding:9px 12px;font-size:13px}
+body.scheme-touch .selbar button{padding:7px 11px;font-size:12px}
+body.scheme-touch .dim .dim-btn{width:36px;height:36px}
+body.scheme-touch .dim{gap:9px;padding:8px 12px;max-width:calc(100% - 20px);flex-wrap:nowrap}
+body.scheme-touch .dim .dim-lab{white-space:nowrap;font-size:11.5px}
+body.scheme-touch .dim .dim-hint{display:none}
+body.scheme-touch .dim .dim-prev{max-width:104px;font-size:10px}
+.dim-lab{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -933,10 +1000,11 @@ body.scheme-touch .dim .dim-btn{width:32px;height:32px;font-size:14px}
     <button data-lx="options">选项</button>
     <button data-lx="import" class="pri">导入</button>
     <button data-lx="prefs">首选项</button>
+    <button data-lx="conv">转换器</button>
     <button data-lx="help">帮助</button>
   </div>
   <div class="lx-head">
-    <h1>小久念喵</h1>
+    <h1>小久念喵喵喵</h1>
     <p>三维建模 · 二维制图 · 开一个文件全都有</p>
   </div>
   <div class="lx-cards">
@@ -957,12 +1025,12 @@ body.scheme-touch .dim .dim-btn{width:32px;height:32px;font-size:14px}
   </div>
   <div class="lx-foot">导入时按文件类型自动进入：.dxf → CAD　.json / .skp / .stl / .obj / .glb → 3D<br>双击画布空白 = 回到「选择」工具　·　连点空白三下 = 「视角」工具　·　长按画布空白 = 工具悬浮球</div>
   <div class="lx-dlg" id="lxDlg"><div class="box" id="lxDlgBox"></div></div>
-  <input type="file" id="lxFile" accept=".dxf,.dwg,.json,.skp,.stl,.obj,.glb,.gltf,.ply,.3mf,.fbx,.dae,.3ds" hidden>
+  <input type="file" id="lxFile" accept=".dxf,.dwg,.json,.skp,.skb,.stl,.obj,.glb,.gltf,.ply,.3mf,.fbx,.dae,.3ds,.max" hidden>
 </div>
 
 <div class="cad" id="cadApp">
   <header class="cad-top">
-    <div class="brand"><i>CAD</i>小久念喵绘图</div>
+    <div class="brand"><i>CAD</i>小久念喵喵喵绘图</div>
     <button data-cad="new">新建</button>
     <button data-cad="open" class="ghost">打开 DXF</button>
     <button data-cad="save">保存 DXF</button>
@@ -1008,7 +1076,7 @@ body.scheme-touch .dim .dim-btn{width:32px;height:32px;font-size:14px}
 
 <div id="app">
   <header class="topbar">
-    <div class="brand"><span class="logo">3D</span><span class="bname">小久念喵</span><span class="bbadge">3D</span></div>
+    <div class="brand"><span class="logo">3D</span><span class="bname">小久念喵喵喵</span><span class="bbadge">3D</span></div>
     <button class="tb tb-icon" id="btnHome" title="返回选择界面"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.6V20h11V9.6"/></svg></button>
     <div class="tgroupbar">
       <button class="tb" id="btnNew" title="清空场景">新建</button>
@@ -1038,6 +1106,11 @@ body.scheme-touch .dim .dim-btn{width:32px;height:32px;font-size:14px}
       <button data-act="glb">导出 GLB（Blender 可改）</button>
       <button data-act="png">导出截图 PNG</button>
       <button data-act="json">保存工程 JSON</button>
+      <div class="menu-sep"></div>
+      <button data-act="fbx">导出 FBX（3ds Max / Maya）</button>
+      <button data-act="dae">导出 DAE（SketchUp 可导入）</button>
+      <button data-act="3ds">导出 3DS（旧版 Max）</button>
+      <button data-act="conv">格式 / 版本转换器…</button>
     </div>
     <div class="menu" id="openMenu" style="left:180px;top:44px">
       <button data-open="project">打开工程（.json）</button>
@@ -1219,7 +1292,7 @@ body.scheme-touch .dim .dim-btn{width:32px;height:32px;font-size:14px}
 
 <div class="modal" id="helpModal">
   <div class="modal-card">
-    <div class="modal-head"><h2>小久念喵 · 使用说明</h2><button class="modal-x" id="helpClose">×</button></div>
+    <div class="modal-head"><h2>小久念喵喵喵 · 使用说明</h2><button class="modal-x" id="helpClose">×</button></div>
     <div class="guide-grid">
       <div><h4>① 直接建模（像 SketchUp）</h4><p>铅笔连点，回到起点自动成面；矩形两点成面、圆一点定圆心一点定半径；推拉按住面拖动成体，相邻面自动拉伸；移动拖动面；橡皮点边/面删除。</p></div>
       <div><h4>② 参数化建模</h4><p>点「立方 / 圆柱 / 球 / 圆锥 / 棱柱 / 圆环」，在网格上点一下落体，右侧滑块改尺寸、位置、旋转、分段；两个实体可做并集 / 差集 / 交集。</p></div>
@@ -1255,7 +1328,7 @@ body.scheme-touch .dim .dim-btn{width:32px;height:32px;font-size:14px}
 
 <div class="boot" id="boot"><div>加载内核…</div><div class="bar"><i></i></div></div>
 <input type="file" id="fileProject" accept=".json,application/json" style="display:none">
-<input type="file" id="fileImport" multiple accept=".skp,.skb,.stl,.obj,.ply,.glb,.gltf,.3mf,.fbx,.dae,.3ds" style="display:none">
+<input type="file" id="fileImport" multiple accept=".skp,.skb,.stl,.obj,.ply,.glb,.gltf,.3mf,.fbx,.dae,.3ds,.max" style="display:none">
 <script>
 setTimeout(function(){
   if (window.__APP) return;
@@ -1338,6 +1411,53 @@ controls.touches = { ONE: null, TWO: THREE.TOUCH.DOLLY_ROTATE };
 let needsRender = true;
 const requestRender = () => { needsRender = true; };
 controls.addEventListener('change', requestRender);
+
+/* ===== v5.1 触控增强：双指轻点=撤销，三指轻点=重做 ===== */
+const _gst = { n:0, peak:0, t0:0, moved:0, x:0, y:0 };
+canvas.addEventListener('pointerdown', (e) => {
+  if (_gst.n === 0){ _gst.t0 = performance.now(); _gst.moved = 0; _gst.x = e.clientX; _gst.y = e.clientY; }
+  _gst.n++;
+  _gst.peak = Math.max(_gst.peak, _gst.n);
+}, true);
+canvas.addEventListener('pointermove', (e) => {
+  if (!_gst.n) return;
+  const d = Math.hypot(e.clientX - _gst.x, e.clientY - _gst.y);
+  if (d > _gst.moved) _gst.moved = d;
+}, true);
+function endGesture(){
+  _gst.n = Math.max(0, _gst.n - 1);
+  if (_gst.n) return;
+  const dt = performance.now() - _gst.t0;
+  const quick = _gst.moved < 16 && dt < 400;
+  if (quick && _gst.peak === 2){ undo(); toast('双指轻点 = 撤销', 1600); }
+  else if (quick && _gst.peak >= 3){ redo(); toast('三指轻点 = 重做', 1600); }
+  _gst.peak = 0;
+}
+canvas.addEventListener('pointerup', endGesture, true);
+canvas.addEventListener('pointercancel', () => { _gst.n = 0; _gst.peak = 0; }, true);
+
+/* ===== v5.1 性能：转视角/拖拽期间降低渲染采样，松手后恢复 ===== */
+const DPR_CAP = Math.min(window.devicePixelRatio || 1, isTouch ? 1.75 : 2);
+let dprLow = false, dprTimer = 0;
+function setDpr(ratio){
+  try { renderer.setPixelRatio(ratio); } catch(e){}
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (w && h) renderer.setSize(w, h, false);
+  requestRender();
+}
+function lowResStep(on){
+  clearTimeout(dprTimer);
+  if (on){
+    if (!dprLow && DPR_CAP > 1.2){ dprLow = true; setDpr(Math.max(1, DPR_CAP * 0.72)); }
+  } else {
+    dprTimer = setTimeout(() => { if (dprLow){ dprLow = false; setDpr(DPR_CAP); } }, 200);
+  }
+}
+controls.addEventListener('start', () => lowResStep(true));
+controls.addEventListener('end', () => lowResStep(false));
+canvas.addEventListener('pointerdown', () => lowResStep(true), true);
+canvas.addEventListener('pointerup', () => lowResStep(false), true);
+window.addEventListener('blur', () => lowResStep(false));
 
 /* 扩展工具钩子（曲线 / 参数体 / 曲面 / 雕刻） */
 const EXT = { down:()=>false, move:()=>false, up:()=>false, dbl:()=>false };
@@ -2896,6 +3016,16 @@ function pushHist(snap, label){
   undoStack.push(snap);
   histLabels.push(label || curLabel());
   if (undoStack.length > UNDO_LIMIT){ undoStack.shift(); histLabels.shift(); }
+  // v5.1 内存优化：按快照体量估算，超出预算就从最旧的丢，避免大模型占满内存
+  const _w = s => ((s.v && s.v.length) || 0) + ((s.e && s.e.length) || 0) * 2 + ((s.f && s.f.length) || 0) * 3 +
+    ((s.curves && s.curves.length) || 0) * 6 + ((s.bodies && s.bodies.length) || 0) * 60 +
+    ((s.surfs && s.surfs.length) || 0) * 120 + ((s.imports && s.imports.length) || 0) * 300;
+  let _total = 0;
+  for (const _s of undoStack) _total += _w(_s);
+  while (undoStack.length > 6 && _total > 60000){
+    _total -= _w(undoStack.shift());
+    histLabels.shift();
+  }
   redoStack = []; redoLabels = [];
   updateTimeline();
 }
@@ -3702,9 +3832,12 @@ function showDim(label, text, unit, apply){
   dimVal.readOnly = !apply;
   dimVal.style.width = apply ? '' : '52px';
   if (!dimTyping && document.activeElement !== dimVal) dimVal.value = text || '';
+  try { dimPreview(); } catch(e){}
+  if (dimApply && document.body.classList.contains('scheme-touch')) padShow(); else padHide();
   requestRender();
 }
 function hideDim(){
+  try { padHide(); } catch(e){}
   dimEl.classList.remove('on');
   dimEl.classList.remove('editable');
   dimApply = null; dimTyping = false; dimBuf = '';
@@ -3713,7 +3846,30 @@ function hideDim(){
 }
 function resetDimInput(){ dimTyping = false; dimBuf = ''; dimVal.value = ''; }
 
+/* v5.1 Shapr3D 式输入：支持 1200 / 1200x600 / 1200 x 600 / 600+600 / 120cm / 1.2m 等写法 */
+function dimEval(str){
+  let t = String(str == null ? '' : str).trim().toLowerCase();
+  if (!t) return null;
+  t = t.replace(/×/g, 'x').replace(/毫米/g, 'mm').replace(/厘米/g, 'cm').replace(/\s+/g, ' ');
+  const parts = t.split(/\s*[x,;、]\s*/).filter(p => p.length);
+  const out = [];
+  for (const raw of parts){
+    let s = raw, mult = 1;
+    s = s.replace(/mm/g, '');
+    s = s.replace(/cm/g, () => { mult *= 10; return ''; });
+    s = s.replace(/(^|[^a-z])m(?![a-z])/g, (m0, p1) => { mult *= 1000; return p1; });
+    if (!/^[-+*/().0-9\s]+$/.test(s)) return null;
+    if (!s.trim()) return null;
+    let v;
+    try { v = Function('"use strict";return (' + s + ')')(); } catch (err){ return null; }
+    if (typeof v !== 'number' || !isFinite(v)) return null;
+    out.push(Math.round(v * mult * 1000) / 1000);
+  }
+  return out.length ? out : null;
+}
 function dimNumbers(){
+  const r = dimEval(dimVal.value);
+  if (r) return r;
   return String(dimVal.value || '').trim().split(/[x×*,\s]+/).map(parseFloat).filter(n => !isNaN(n));
 }
 function dimCommit(){
@@ -3727,16 +3883,81 @@ function dimCommit(){
 /* 尺寸条：点按不要穿透到画布（平板上点输入框才会弹键盘） */
 [dimEl, dimLab, dimUnit].forEach(el => el && el.addEventListener('pointerdown', e => e.stopPropagation()));
 dimEl.addEventListener('pointerdown', e => e.stopPropagation());
-dimVal.addEventListener('focus', () => { dimVal.select && dimVal.select(); });
+dimVal.addEventListener('focus', () => {
+  if (document.body.classList.contains('scheme-touch')){
+    if (dimVal.setAttribute) dimVal.setAttribute('inputmode', 'none');
+    try { dimVal.blur(); } catch(e){}
+    padShow();
+    return;
+  }
+  dimVal.select && dimVal.select();
+});
 const dimOkBtn = $('dimOk'), dimEscBtn = $('dimEsc');
 if (dimOkBtn) dimOkBtn.addEventListener('click', (e) => { e.stopPropagation(); if (!dimCommit()) toast('请输入数字'); else dimVal.blur(); });
 if (dimEscBtn) dimEscBtn.addEventListener('click', (e) => { e.stopPropagation(); resetDimInput(); hideDim(); dimVal.blur(); });
 dimVal.addEventListener('input', () => { dimTyping = true; });
 dimVal.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter'){ e.preventDefault(); dimCommit(); dimVal.blur(); }
+  if (e.key === 'Tab'){ e.preventDefault(); dimVal.value = (dimVal.value || '') + 'x'; dimTyping = true; dimPreview(); }
+  else if (e.key === 'Enter'){ e.preventDefault(); dimCommit(); dimVal.blur(); }
   else if (e.key === 'Escape'){ e.preventDefault(); resetDimInput(); dimVal.blur(); }
 });
 dimVal.addEventListener('blur', () => { dimTyping = false; });
+
+/* ---- v5.1 数字键盘（平板无需调系统输入法；桌面也能用） ---- */
+const dimPrevEl = document.createElement('span');
+dimPrevEl.className = 'dim-prev'; dimPrevEl.id = 'dimPrev';
+{
+  const okBtn = $('dimOk');
+  if (okBtn && okBtn.parentNode) okBtn.parentNode.insertBefore(dimPrevEl, okBtn);
+  else dimEl.appendChild(dimPrevEl);
+}
+function dimPreview(){
+  const nums = dimEval(dimVal.value);
+  dimPrevEl.textContent = nums ? ('→ ' + nums.join(' × ') + ' ' + (dimUnit.textContent || 'mm')) : '';
+}
+const numPad = document.createElement('div');
+numPad.className = 'pad'; numPad.id = 'numPad';
+numPad.innerHTML = [
+  ['7','7',''],['8','8',''],['9','9',''],['←','back','fn'],
+  ['4','4',''],['5','5',''],['6','6',''],['×','x',''],
+  ['1','1',''],['2','2',''],['3','3',''],['宽/高','wh','fn'],
+  ['0','0',''],['.','.',''],['✓','ok','ok'],['✕','esc','esc'],
+].map(([lab, k, cls]) => '<button type="button" data-k="' + k + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + lab + '</button>').join('');
+document.body.appendChild(numPad);
+function padPlace(){
+  const r = dimEl.getBoundingClientRect();
+  const w = Math.min(332, Math.max(246, Math.round(innerWidth * 0.66)));
+  numPad.style.width = w + 'px';
+  const left = Math.max(10, Math.min(innerWidth - w - 10, Math.round(r.left + r.width / 2 - w / 2)));
+  const h = 4 * 54 + 18;
+  let bottom = Math.round(innerHeight - r.top + 18);
+  if (innerHeight - bottom < h + 10) bottom = Math.max(12, Math.round(innerHeight - h - 78));
+  numPad.style.left = left + 'px';
+  numPad.style.bottom = bottom + 'px';
+}
+function padShow(){ if (!numPad.classList.contains('on')){ padPlace(); numPad.classList.add('on'); } }
+function padHide(){ numPad.classList.remove('on'); }
+function padPress(k){
+  const cur = dimVal.value || '';
+  if (k === 'back'){ dimVal.value = cur.slice(0, -1); }
+  else if (k === 'x'){ dimVal.value = cur + 'x'; }
+  else if (k === 'wh'){ dimVal.value = /[x×]$/.test(cur) ? cur : (cur + 'x'); }
+  else if (k === 'ok'){ if (!dimCommit()){ toast('请输入数字，例如 1200 或 1200x600'); return; } padHide(); if (dimVal.blur) dimVal.blur(); return; }
+  else if (k === 'esc'){ resetDimInput(); hideDim(); padHide(); return; }
+  else dimVal.value = cur + k;
+  dimTyping = true;
+  dimPreview();
+}
+numPad.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); });
+numPad.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-k]');
+  if (!b) return;
+  e.stopPropagation();
+  padPress(b.dataset.k);
+  try { if (navigator.vibrate) navigator.vibrate(8); } catch(err){}
+});
+window.__dimPad = { show: padShow, hide: padHide, el: numPad };
+dimVal.addEventListener('input', dimPreview);
 
 /* 预览几何 */
 function previewRect(plane, p1, p2){
@@ -6505,7 +6726,7 @@ function exportSTL(){
     }
     dv.setUint16(off, 0, true); off += 2;
   }
-  downloadBlob(new Blob([buf], { type:'application/octet-stream' }), `小久念喵模型_${stamp()}.stl`);
+  downloadBlob(new Blob([buf], { type:'application/octet-stream' }), `小久念喵喵喵模型_${stamp()}.stl`);
   toast(`STL 已导出（${tris.length} 个三角面，单位 mm）`, 3000);
 }
 function exportOBJ(){
@@ -6524,10 +6745,10 @@ function exportOBJ(){
     });
     lines.push('f ' + ids.join(' '));
   }
-  let out = '# 小久念喵 导出\n';
+  let out = '# 小久念喵喵喵 导出\n';
   for (const p of vertsOut) out += `v ${p.x.toFixed(3)} ${p.y.toFixed(3)} ${p.z.toFixed(3)}\n`;
   out += lines.join('\n') + '\n';
-  downloadBlob(new Blob([out], { type:'text/plain' }), `小久念喵模型_${stamp()}.obj`);
+  downloadBlob(new Blob([out], { type:'text/plain' }), `小久念喵喵喵模型_${stamp()}.obj`);
   toast(`OBJ 已导出（${tris.length} 面）`, 2500);
 }
 async function exportGLB(){
@@ -6546,19 +6767,238 @@ async function exportGLB(){
       tmp.add(new THREE.Mesh(g, o.material));
     });
     const buf = await new Promise((res, rej) => new GLTFExporter().parse(tmp, res, rej, { binary:true }));
-    downloadBlob(new Blob([buf], { type:'model/gltf-binary' }), `小久念喵模型_${stamp()}.glb`);
+    downloadBlob(new Blob([buf], { type:'model/gltf-binary' }), `小久念喵喵喵模型_${stamp()}.glb`);
     toast('GLB 已导出，可用 Blender 打开继续修改', 3600);
   } catch (e){
     console.warn(e);
     toast('GLB 导出失败：' + e.message);
   }
 }
+/* =======================================================
+   v5.1 新增导出：FBX（3ds Max/Maya）/ DAE（SketchUp）/ 3DS（旧版 Max）
+   ======================================================= */
+function weldTris(tris, prec){
+  const map = new Map(), verts = [], idx = [];
+  const q = n => Number(n).toFixed(prec);
+  for (const tri of tris){
+    for (const p of tri){
+      const k = q(p.x) + ',' + q(p.y) + ',' + q(p.z);
+      let i = map.get(k);
+      if (i === undefined){ i = verts.length; map.set(k, i); verts.push(p); }
+      idx.push(i);
+    }
+  }
+  return { verts, idx };
+}
+
+function buildDAE(opts){
+  const tris = trianglesOfScene();
+  if (!tris.length) return null;
+  const prec = Number((opts && opts.prec) || 3);
+  const { verts, idx } = weldTris(tris, prec);
+  const f = n => (Math.abs(n) < 1e-9 ? 0 : n);
+  const posArr = verts.map(p => f(p.x).toFixed(prec) + ' ' + f(p.y).toFixed(prec) + ' ' + f(p.z).toFixed(prec)).join(' ');
+  const ver = (opts && opts.skp) || '';
+  const xml = '<?xml version="1.0" encoding="utf-8"?>\n' +
+'<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">\n' +
+'  <asset><contributor><authoring_tool>小久念喵喵喵</authoring_tool></contributor>' +
+'<unit meter="0.001" name="millimeter"/><up_axis>Y_UP</up_axis></asset>\n' +
+'  <library_geometries><geometry id="mesh" name="mesh"><mesh>\n' +
+'    <source id="mesh-pos"><float_array id="mesh-pos-a" count="' + verts.length * 3 + '">' + posArr + '</float_array>' +
+'<technique_common><accessor source="#mesh-pos-a" count="' + verts.length + '" stride="3">' +
+'<param name="X" type="float"/><param name="Y" type="float"/><param name="Z" type="float"/></accessor></technique_common></source>\n' +
+'    <vertices id="mesh-vtx"><input semantic="POSITION" source="#mesh-pos"/></vertices>\n' +
+'    <triangles count="' + (idx.length / 3) + '"><input semantic="VERTEX" source="#mesh-vtx" offset="0"/>' +
+'<p>' + idx.join(' ') + '</p></triangles>\n' +
+'  </mesh></geometry></library_geometries>\n' +
+'  <library_visual_scenes><visual_scene id="Scene" name="Scene">' +
+'<node id="node-mesh" name="model"><instance_geometry url="#mesh"/></node></visual_scene></library_visual_scenes>\n' +
+'  <scene><instance_visual_scene url="#Scene"/></scene>\n</COLLADA>\n';
+  return xml;
+}
+function exportDAE(opts){
+  const xml = buildDAE(opts);
+  if (!xml){ toast('还没有模型可以导出'); return null; }
+  const ver = (opts && opts.skp) || '';
+  const name = `小久念喵喵喵模型${ver ? '_SketchUp' + ver : ''}_${stamp()}.dae`;
+  downloadBlob(new Blob([xml], { type:'model/vnd.collada+xml' }), name);
+  toast(`DAE 已导出 ${Math.round(xml.length / 1024)}KB · SketchUp / 3ds Max / Blender 可直接打开`, 4200);
+  return { format:'dae', name };
+}
+
+function buildFBX(opts){
+  const tris = trianglesOfScene();
+  if (!tris.length) return null;
+  const prec = Number((opts && opts.prec) || 3);
+  const { verts, idx } = weldTris(tris, prec);
+  const S = 0.1;   // mm -> cm，FBX 默认厘米，Max/Maya 导入即 1:1
+  const v = [];
+  for (const p of verts) v.push((p.x * S).toFixed(prec), (p.y * S).toFixed(prec), (p.z * S).toFixed(prec));
+  const poly = [];
+  for (let i = 0; i < idx.length; i += 3) poly.push(idx[i], idx[i + 1], -idx[i + 2] - 1);
+  const fbx = '; FBX 7.4.0 project file\n; Created by 小久念喵喵喵\n\n' +
+'FBXHeaderExtension:  {\n\tFBXHeaderVersion: 1003\n\tFBXVersion: 7400\n\tCreator: "小久念喵喵喵"\n}\n' +
+'GlobalSettings:  {\n\tVersion: 1000\n\tProperties70:  {\n' +
+'\t\tP: "UpAxis", "int", "Integer", "",1\n\t\tP: "UpAxisSign", "int", "Integer", "",1\n' +
+'\t\tP: "FrontAxis", "int", "Integer", "",2\n\t\tP: "FrontAxisSign", "int", "Integer", "",1\n' +
+'\t\tP: "CoordAxis", "int", "Integer", "",0\n\t\tP: "CoordAxisSign", "int", "Integer", "",1\n' +
+'\t\tP: "UnitScaleFactor", "double", "Number", "",1\n\t}\n}\n' +
+'Definitions:  {\n\tVersion: 100\n\tCount: 2\n' +
+'\tObjectType: "Geometry" {\n\t\tCount: 1\n\t}\n\tObjectType: "Model" {\n\t\tCount: 1\n\t}\n}\n' +
+'Objects:  {\n\tGeometry: 1000000, "Geometry::mesh", "Mesh" {\n' +
+'\t\tVertices: *' + v.length + ' {\n\t\t\ta: ' + v.join(',') + '\n\t\t}\n' +
+'\t\tPolygonVertexIndex: *' + poly.length + ' {\n\t\t\ta: ' + poly.join(',') + '\n\t\t}\n' +
+'\t\tGeometryVersion: 124\n\t}\n' +
+'\tModel: 2000000, "Model::mesh", "Mesh" {\n\t\tVersion: 232\n' +
+'\t\tProperties70:  {\n\t\t\tP: "Lcl Translation", "Lcl Translation", "", "A",0,0,0\n\t\t}\n' +
+'\t\tShading: T\n\t\tCulling: "CullingOff"\n\t}\n}\n' +
+'Connections:  {\n\tC: "OO",2000000,0\n\tC: "OO",1000000,2000000\n}\n';
+  return fbx;
+}
+function exportFBX(opts){
+  const fbx = buildFBX(opts);
+  if (!fbx){ toast('还没有模型可以导出'); return null; }
+  downloadBlob(new Blob([fbx], { type:'application/octet-stream' }), `小久念喵喵喵模型_${stamp()}.fbx`);
+  toast(`FBX 已导出 ${Math.round(fbx.length / 1024)}KB（厘米单位）· 3ds Max / Maya / Blender 可打开`, 4200);
+  return { format:'fbx' };
+}
+
+function build3DS(opts){
+  const tris = trianglesOfScene();
+  if (!tris.length) return null;
+  const prec = Number((opts && opts.prec) || 3);
+  const { verts, idx } = weldTris(tris, prec);
+  const enc = new TextEncoder();
+  const chunk = (id, payload) => {
+    const out = new Uint8Array(6 + payload.length);
+    const dv = new DataView(out.buffer);
+    dv.setUint16(0, id, true);
+    dv.setUint32(2, payload.length + 6, true);
+    out.set(payload, 6);
+    return out;
+  };
+  const cat = (arrs) => {
+    let len = 0;
+    for (const a of arrs) len += a.length;
+    const out = new Uint8Array(len);
+    let off = 0;
+    for (const a of arrs){ out.set(a, off); off += a.length; }
+    return out;
+  };
+  // 顶点
+  const vp = new Uint8Array(2 + verts.length * 12);
+  const vdv = new DataView(vp.buffer);
+  vdv.setUint16(0, verts.length, true);
+  verts.forEach((p, i) => {
+    vdv.setFloat32(2 + i * 12, p.x, true);
+    vdv.setFloat32(6 + i * 12, p.y, true);
+    vdv.setFloat32(10 + i * 12, p.z, true);
+  });
+  // 三角面（顶点数超过 65535 时截断，3DS 格式本身限制）
+  const nFace = Math.min(idx.length / 3, 65535);
+  const fp = new Uint8Array(2 + nFace * 8);
+  const fdv = new DataView(fp.buffer);
+  fdv.setUint16(0, nFace, true);
+  for (let i = 0; i < nFace; i++){
+    fdv.setUint16(2 + i * 8, idx[i * 3], true);
+    fdv.setUint16(4 + i * 8, idx[i * 3 + 1], true);
+    fdv.setUint16(6 + i * 8, idx[i * 3 + 2], true);
+    fdv.setUint16(8 + i * 8, 7, true);
+  }
+  const nm = enc.encode('model');
+  const name = new Uint8Array(nm.length + 1);
+  name.set(nm);
+  const mesh = chunk(0x4100, cat([chunk(0x4110, vp), chunk(0x4120, fp)]));
+  const obj = chunk(0x4000, cat([name, mesh]));
+  const edit = chunk(0x3D3D, obj);
+  const file = chunk(0x4D4D, edit);
+  return file;
+}
+function export3DS(opts){
+  const file = build3DS(opts);
+  if (!file){ toast('还没有模型可以导出'); return null; }
+  downloadBlob(new Blob([file], { type:'application/octet-stream' }), `小久念喵喵喵模型_${stamp()}.3ds`);
+  toast(`3DS 已导出（${Math.round(file.length / 1024)}KB）· 3ds Max 文件→导入 即可`, 4200);
+  return { format:'3ds' };
+}
+
+/* ---- 转换器（启动界面「转换器」按钮 / 导出菜单） ---- */
+const CONV_TARGETS = [
+  ['fbx', 'FBX'], ['dae', 'DAE'], ['obj', 'OBJ'], ['3ds', '3DS'],
+  ['glb', 'GLB'], ['stl', 'STL'], ['json', '工程']
+];
+function convNote(st){
+  const map = {
+    fbx: 'FBX：3ds Max / Maya / Blender 首选，按厘米导出，导入即 1:1。',
+    dae: 'DAE：SketchUp、3ds Max、Blender 都能直接导入，单位毫米。',
+    obj: 'OBJ：兼容性最好的网格，所有建模软件都能开。',
+    '3ds': '3DS：单对象网格，老版本 3ds Max 与多数引擎支持。',
+    glb: 'GLB：网页与 Blender 通用，保留颜色。',
+    stl: 'STL：只保留三角面，适合 3D 打印。',
+    json: '工程 JSON：可再导入本软件继续编辑（含参数体、曲线、组）。'
+  };
+  const base = map[st.to] || '';
+  const extra = st.to === 'dae'
+    ? ` SKP 是封闭格式无法直接写出：在 SketchUp ${st.skp} 打开这个 DAE 后「另存为 .skp」，即完成版本${Number(st.skp) >= 2021 ? '降级' : '升级'}。`
+    : ' .max 同理无法直接写入，请用 FBX / DAE / 3DS 在 Max 中打开。';
+  return base + extra;
+}
+function convRun(){
+  const st = window.__convState || (window.__convState = { from:'scene', to:'fbx', prec:'3', skp:'2021' });
+  if (st.from === 'file'){ document.getElementById('lxFile').click(); return; }
+  const n = trisEstimate();
+  if (!n){ toast('当前 3D 场景还没有模型'); return; }
+  try {
+    if (st.to === 'fbx') exportFBX({ prec: st.prec });
+    else if (st.to === 'dae') exportDAE({ prec: st.prec, skp: st.skp });
+    else if (st.to === '3ds') export3DS({ prec: st.prec });
+    else if (st.to === 'obj') exportOBJ();
+    else if (st.to === 'glb') exportGLB();
+    else if (st.to === 'stl') exportSTL();
+    else if (st.to === 'json') saveProject();
+    lxDlg.classList.remove('on');
+  } catch (e){ toast('转换失败：' + e.message); }
+}
+function trisEstimate(){
+  let n = faces.size;
+  n += bodies.size + surfs.size + curves.size + imports.size;
+  return n;
+}
+function lxConv(){
+  const st = window.__convState || (window.__convState = { from:'scene', to:'fbx', prec:'3', skp:'2021' });
+  lxDialog('格式 / 版本转换器', `
+    <div class="row"><span>来源</span><span class="seg" id="cvFrom">${segHtml([['scene','当前 3D 场景'],['file','选文件导入']], st.from)}</span></div>
+    <div class="row"><span>输出格式</span><span class="seg" id="cvTo">${segHtml(CONV_TARGETS, st.to)}</span></div>
+    <div class="row"><span>SketchUp 版本</span><span class="seg" id="cvSkp">${segHtml([['2024','2024'],['2021','2021'],['2019','2019'],['2017','2017']], st.skp)}</span></div>
+    <div class="row"><span>精度</span><span class="seg" id="cvPrec">${segHtml([['6','高'],['3','标准'],['1','轻量']], st.prec)}</span></div>
+    <p class="tip" id="cvNote">${convNote(st)}</p>
+    <p class="tip">能直接打开的格式：SKP / STL / OBJ / GLB / GLTF / PLY / 3MF / FBX / DAE / 3DS / DXF / JSON。<br>
+    .max 与 .skp 是封闭格式，本软件用 FBX / DAE / 3DS 与之互通：导出后在各自主程序里打开或另存即可。</p>`,
+    '<button id="cvCancel">关闭</button><button class="pri" id="cvGo">开始转换</button>');
+  const upd = () => {
+    const note = document.getElementById('cvNote');
+    if (note) note.textContent = convNote(window.__convState);
+  };
+  bindSeg('cvFrom', v => { window.__convState.from = v; upd(); });
+  bindSeg('cvTo', v => { window.__convState.to = v; upd(); });
+  bindSeg('cvSkp', v => { window.__convState.skp = v; upd(); });
+  bindSeg('cvPrec', v => { window.__convState.prec = v; upd(); });
+  const go = document.getElementById('cvGo');
+  if (go) go.addEventListener('click', convRun);
+  const cc = document.getElementById('cvCancel');
+  if (cc) cc.addEventListener('click', () => lxDlg.classList.remove('on'));
+}
+window.__convRun = convRun;
+window.__convExport = { fbx: exportFBX, dae: exportDAE, '3ds': export3DS };
+window.__builders = { fbx: buildFBX, dae: buildDAE, '3ds': build3DS };
+window.__dimEval = dimEval;
+
 function downloadBlob(blob, filename){
   if (window.AndroidBridge && typeof window.AndroidBridge.saveFile === 'function'){
     const fr = new FileReader();
     fr.onload = () => {
       const b64 = String(fr.result || '').split(',')[1] || '';
-      try { window.AndroidBridge.saveFile(filename, blob.type || 'application/octet-stream', b64); toast('已保存到 下载/小久念喵'); }
+      try { window.AndroidBridge.saveFile(filename, blob.type || 'application/octet-stream', b64); toast('已保存到 下载/小久念喵喵喵'); }
       catch (e){ toast('保存失败：' + e.message); }
     };
     fr.readAsDataURL(blob);
@@ -6574,7 +7014,7 @@ function downloadBlob(blob, filename){
 function saveProject(){
   const data = serialize();
   downloadBlob(new Blob([JSON.stringify({ app:'zhijian3d-pro', ...data })], { type:'application/json' }),
-    `小久念喵工程_${stamp()}.json`);
+    `小久念喵喵喵工程_${stamp()}.json`);
   toast('工程已保存（可再打开继续编辑）');
 }
 function openProject(file){
@@ -6602,14 +7042,25 @@ function clearScene(){
   curves.forEach(c => { c.line.geometry.dispose(); c.line.material.dispose(); });
   solidsGroup.clear(); curveGroup.clear();
   bodies.clear(); surfaces.clear(); curves.clear();
+  /* v5.2 新建必须连带清掉：导入的模型、量尺标注、尺寸条、轴指示、撤销栈 */
+  try { clearImports(); } catch(e){ console.warn('clearImports', e); }
+  try { clearMeasure(); } catch(e){ console.warn('clearMeasure', e); }
+  try { hideDim(); } catch(e){}
+  try { if (axisGuide) axisGuide.visible = false; } catch(e){}
+  try { if (typeof previewLine !== 'undefined' && previewLine) previewLine.visible = false; } catch(e){}
+  try { if (typeof previewFace !== 'undefined' && previewFace) previewFace.visible = false; } catch(e){}
+  try { if (typeof hoverFace !== 'undefined' && hoverFace) hoverFace.visible = false; } catch(e){}
+  try { if (typeof moveAxes !== 'undefined' && moveAxes) moveAxes.visible = false; } catch(e){}
+  try { undoStack.length = 0; redoStack.length = 0; } catch(e){}
   groups.clear(); gSeq = 1;
   vidSeq = eidSeq = fidSeq = 1; bSeq = sSeq = cSeq = 1;
   clearSelected(); state.chain = null; state.drawPlane = null;
-  state.arcPts = null; state.splinePts = null;
+  state.arcPts = null; state.splinePts = null; state.hover = null;
   inspSig = '';
   rebuild();
   syncSolidsHighlight();
   renderInspector(true);
+  try { updateTimeline(); updateCounts(); } catch(e){}
 }
 function buildSample(key){
   clearScene();
@@ -6822,7 +7273,7 @@ document.querySelectorAll('.viewbar [data-view]').forEach(b => {
   b.addEventListener('click', () => { setView(b.dataset.view); setViewActive(b.dataset.view); });
 });
 $('btnNew').addEventListener('click', () => {
-  if ((faces.size || bodies.size || surfaces.size || curves.size) && !confirm('清空当前场景？')) return;
+  if ((faces.size || bodies.size || surfaces.size || curves.size || imports.size) && !confirm('清空当前场景？')) return;
   clearScene();
   toast('已新建空白场景');
 });
@@ -6896,6 +7347,10 @@ $('exportMenu').addEventListener('click', (e) => {
   else if (act === 'png') shotPNG();
   else if (act === 'glb') exportGLB();
   else if (act === 'json') saveProject();
+  else if (act === 'fbx') exportFBX({ prec:3 });
+  else if (act === 'dae') exportDAE({ prec:3, skp: (window.__convState && window.__convState.skp) || '2021' });
+  else if (act === '3ds') export3DS({ prec:3 });
+  else if (act === 'conv'){ if (typeof lxShow === 'function') lxShow(); setTimeout(lxConv, 260); }
 });
 document.addEventListener('click', (e) => {
   const m = $('exportMenu');
@@ -6908,7 +7363,7 @@ function shotPNG(){
   const bin = atob(url.split(',')[1]);
   const arr = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-  downloadBlob(new Blob([arr], { type:'image/png' }), `小久念喵截图_${stamp()}.png`);
+  downloadBlob(new Blob([arr], { type:'image/png' }), `小久念喵喵喵截图_${stamp()}.png`);
   toast('截图已保存');
 }
 $('moreMenu2').addEventListener('click', (e) => {
@@ -7029,17 +7484,25 @@ canvas.addEventListener('dblclick', (ev) => {
 let lastTapT = 0, lastTapX = 0, lastTapY = 0;
 canvas.addEventListener('pointerup', (ev) => {
   if (ev.pointerType === 'mouse') return;
-  if (state.tool !== 'select' || mv.on) return;
+  if (mv.on) return;
+  if (state.tool === 'spline') return;
   if (downPt && Math.hypot(ev.clientX - downPt.x, ev.clientY - downPt.y) > 10) return;
   const now = performance.now();
   if (now - lastTapT < 340 && Math.hypot(ev.clientX - lastTapX, ev.clientY - lastTapY) < 28){
     lastTapT = 0;
-    const pf = pickFace(ev);
+    const probe = { clientX:ev.clientX, clientY:ev.clientY };
+    const pf = pickFace(probe);
+    const pe = pickEdge(probe, 14*HITK());
+    // 空白处双击：任何工具都回到「选择」；已经是选择工具则适配视图
+    if (!pf && !pe && !pickSolid(probe)){
+      if (state.tool !== 'select'){ setTool('select'); toast('已切换到「选择」工具'); }
+      else fitView();
+      return;
+    }
+    if (state.tool !== 'select') return;
     if (pf){ selectFaceWithEdges(faces.get(pf.id)); return; }
-    const pe = pickEdge(ev, 14*HITK());
     if (pe){ selectEdgeChain(edges.get(pe.id)); return; }
-    if (state.tool !== 'select'){ setTool('select'); toast('已切换到「选择」工具'); }
-    else fitView();
+    fitView();
     return;
   }
   lastTapT = now; lastTapX = ev.clientX; lastTapY = ev.clientY;
@@ -7091,7 +7554,7 @@ function toast(msg, ms = 2200){
 function resize(){
   const w = stage.clientWidth, h = stage.clientHeight;
   if (!w || !h) return;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isTouch ? 1.75 : 2));
+  renderer.setPixelRatio(typeof dprLow !== 'undefined' && dprLow ? Math.max(1, DPR_CAP * 0.72) : Math.min(window.devicePixelRatio || 1, isTouch ? 1.75 : 2));
   renderer.setSize(w, h, false);
   if (camera.isPerspectiveCamera){
     camera.aspect = w / h;
@@ -7175,7 +7638,7 @@ function boot(){
   initV27UI();
   initV28UI();
   renderInspector(true);
-  setStatus('就绪 · 小久念喵');
+  setStatus('就绪 · 小久念喵喵喵');
   const b = $('boot');
   if (b){ b.classList.add('hide'); setTimeout(() => b.remove(), 400); }
   setTimeout(() => {
@@ -7208,6 +7671,46 @@ async function loadSkpLib(){
     catch (e){ lastErr = e; }
   }
   throw new Error('SKP 解析模块加载失败（首次需要联网）' + (lastErr ? '：' + lastErr.message : ''));
+}
+
+/* v5.1 外部打开：微信/QQ 常丢掉扩展名，按文件头嗅探真实格式 */
+const KNOWN_EXT = ['skp','skb','stl','obj','ply','glb','gltf','3mf','fbx','dae','3ds','json','dxf','dwg','max'];
+async function sniffExt(file){
+  try {
+    const head = new Uint8Array(await file.slice(0, 128).arrayBuffer());
+    const txt = new TextDecoder('utf-8', { fatal:false }).decode(head);
+    const t = txt.replace(/^\uFEFF/, '').trimStart();
+    if (t.startsWith('Kaydara FBX Binary')) return 'fbx';
+    if (t.startsWith('; FBX') || t.startsWith(';FBX')) return 'fbx';
+    if (t.startsWith('glTF')) return 'glb';
+    if (t.startsWith('ply')) return 'ply';
+    if (t.includes('<COLLADA') || t.includes('<collada')) return 'dae';
+    if (t.startsWith('{')) return 'gltf';
+    if (t.startsWith('0') && t.includes('SECTION')) return 'dxf';
+    if (head[0] === 0x4D && head[1] === 0x4D){
+      // 3DS 头两字节 0x4D4D 之后是整文件长度，用它排除别的二进制误判
+      const len = (head[2] | (head[3] << 8) | (head[4] << 16) | (head[5] << 24)) >>> 0;
+      const sz = file.size || 0;
+      if (!sz || Math.abs(len - sz) < 4096) return '3ds';
+      return '';
+    }
+    if (/^solid\s/i.test(t)) return 'stl';
+    if (/^(v\s|o\s|g\s|mtllib|usemtl|f\s)/m.test(t)) return 'obj';
+    return '';
+  } catch(e){ return ''; }
+}
+async function normalizeIncoming(f){
+  if (!f) return { file:f, ext:'' };
+  const raw = (f.name || '').split('.').pop().toLowerCase();
+  if (KNOWN_EXT.includes(raw)) return { file:f, ext:raw };
+  const near = await sniffExt(f);
+  if (near && KNOWN_EXT.includes(near)){
+    const base = (f.name && f.name.replace(/\.[^.]*$/, '')) || '外部文件';
+    const nf = new File([f], base + '.' + near, { type: f.type || '' });
+    toast('识别为 .' + near + ' 文件', 2000);
+    return { file: nf, ext: near };
+  }
+  return { file:f, ext: raw || '' };
 }
 
 async function parseModelFile(file){
@@ -7271,6 +7774,7 @@ async function parseModelFile(file){
     const { TDSLoader } = await import('three/addons/loaders/TDSLoader.js');
     return new TDSLoader().parse(buf, '');
   }
+  if (ext === 'max') throw new Error('.max 是 3ds Max 专有格式，网页端无法解析；请在 Max 里另存为 FBX / OBJ / 3DS / DAE 再导入');
   throw new Error('暂不支持 .' + ext);
 }
 
@@ -7285,29 +7789,76 @@ function countObjectTris(obj){
   return n;
 }
 
+/* v5.2 导入前清洗：NaN 坐标收敛、补法线、去线框，避免"导入后模型破损/缺面/整块消失" */
+function sanitizeImport(root){
+  const drop = [];
+  let fixed = 0;
+  root.traverse(o => {
+    if (!o.isMesh || !o.geometry) return;
+    const g = o.geometry;
+    const pos = g.attributes.position;
+    if (!pos || !pos.count){ drop.push(o); return; }
+    const arr = pos.array;
+    let bad = 0, ref = null;
+    for (let i = 0; i < arr.length; i += 3){
+      const x = arr[i], y = arr[i+1], z = arr[i+2];
+      if (x === x && y === y && z === z && isFinite(x) && isFinite(y) && isFinite(z)){
+        if (!ref) ref = [x, y, z];
+      } else bad++;
+    }
+    if (bad){
+      const r = ref || [0, 0, 0];
+      for (let i = 0; i < arr.length; i += 3){
+        const x = arr[i], y = arr[i+1], z = arr[i+2];
+        if (!(x === x && y === y && z === z && isFinite(x) && isFinite(y) && isFinite(z))){
+          arr[i] = r[0]; arr[i+1] = r[1]; arr[i+2] = r[2];
+        }
+      }
+      pos.needsUpdate = true;
+      fixed++;
+    }
+    if (!g.attributes.normal) g.computeVertexNormals();
+    g.computeBoundingBox();
+    g.computeBoundingSphere();
+    const ms = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
+    ms.forEach(m => {
+      if (!m || !m.isMaterial) return;
+      m.side = THREE.DoubleSide;      // 外部模型的绕序不可靠，单面会看成破洞
+      if (m.wireframe) m.wireframe = false;
+      m.needsUpdate = true;
+    });
+  });
+  drop.forEach(o => { if (o.parent) o.parent.remove(o); });
+  if (fixed) toast(`已修正 ${fixed} 个含异常坐标的网格`, 2600);
+  if (drop.length) toast(`已跳过 ${drop.length} 个空网格`, 2600);
+  return root;
+}
+
 function addImported(obj, name){
+  if (!obj) return null;
+  sanitizeImport(obj);
   obj.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(obj);
   if (box.isEmpty()) throw new Error('这个文件里没有可显示的网格');
   const size = box.getSize(new THREE.Vector3());
   const maxDim = Math.max(size.x, size.y, size.z) || 1;
   const c = box.getCenter(new THREE.Vector3());
-  obj.position.sub(new THREE.Vector3(c.x, box.min.y, c.z));   // 底面贴地、XZ 居中
 
+  /* 用 holder 做世界空间补偿：obj 自带旋转/缩放时也不会把模型甩飞或穿地 */
   const holder = new THREE.Group();
   holder.add(obj);
+  holder.position.set(-c.x, -box.min.y, -c.z);
   const s = maxDim > 20000 ? 10000 / maxDim : (maxDim < 2 ? 60 / maxDim : 1);
-  holder.scale.setScalar(s);
-
-  const id = 'i' + (impSeq++);
   const wrap = new THREE.Group();
   wrap.add(holder);
+  wrap.scale.setScalar(s);
+
+  const id = 'i' + (impSeq++);
 
   obj.traverse(o => {
     if (!o.isMesh) return;
     o.userData.pick = { type:'import', id };
-    const mats = Array.isArray(o.material) ? o.material : [o.material];
-    mats.forEach(m => { if (m){ m.side = THREE.FrontSide; m.flatShading = false; } });
+    o.frustumCulled = false;
   });
 
   if (countObjectTris(obj) <= 20000){
@@ -7316,8 +7867,11 @@ function addImported(obj, name){
       try {
         const eg = new THREE.EdgesGeometry(o.geometry, 24);
         if (eg.attributes.position && eg.attributes.position.count < 90000){
-          const line = new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color:0x2b3a4a }));
+          const lm = new THREE.LineBasicMaterial({ color:0x2b3a4a });
+          lm.depthWrite = false;
+          const line = new THREE.LineSegments(eg, lm);
           line.userData.pick = o.userData.pick;
+          line.renderOrder = 2;
           o.add(line);
         } else eg.dispose();
       } catch (e){}
@@ -7339,8 +7893,9 @@ function addImported(obj, name){
 async function importFiles(files){
   const list = [...files].filter(f => f);
   if (!list.length) return;
-  for (const f of list){
+  for (let f of list){
     try {
+      f = (await normalizeIncoming(f)).file;
       toast(`正在解析 ${f.name} …`);
       const obj = await parseModelFile(f);
       addImported(obj, f.name.replace(/\.[^.]+$/, ''));
@@ -7354,11 +7909,30 @@ async function importFiles(files){
 function removeImport(id){
   const im = imports.get(id);
   if (!im) return;
+  disposeImportObject(im.object);
   importGroup.remove(im.object);
   imports.delete(id);
   if (state.selected && state.selected.type === 'import' && state.selected.id === id) state.selected = null;
   renderInspector(true);
   requestRender(); updateCounts();
+}
+
+function disposeImportObject(obj){
+  if (!obj) return;
+  obj.traverse(o => {
+    if (o.geometry && o.geometry.dispose) o.geometry.dispose();
+    const ms = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
+    ms.forEach(m => { if (m && m.dispose) m.dispose(); });
+  });
+}
+
+/* v5.2 新建/清空时把导入的模型一并清掉（此前漏了 importGroup，导致新建后场景里残留旧模型） */
+function clearImports(){
+  imports.forEach(im => disposeImportObject(im.object));
+  imports.clear();
+  importGroup.clear();
+  impSeq = 1;
+  if (state.selected && state.selected.type === 'import') state.selected = null;
 }
 
 /** 把导入网格烘焙成可编辑的顶点/边/面（三角面较多时慎用） */
@@ -7455,7 +8029,7 @@ window.__APP = {
   undo, redo, fitView, setView, buildSample, clearScene, snapshot, restore,
   serialize, deserialize:restore, createBody, createSurface, createCurve, removeBody, removeSurface, removeCurve,
   doLathe, doLoft, pushUndo, offsetFace, imports, importFiles, convertImportToEditable, removeImport, addMeasure, clearMeasure, rotateMeshAroundY, exportSTLData(){ return trianglesOfScene().length; },
-  exportSTL, exportOBJ, exportGLB, saveProject, shotPNG,
+  exportSTL, exportOBJ, exportGLB, exportFBX, exportDAE, export3DS, saveProject, shotPNG,
   worldToScreen, snapPoint, pickFace, pickEdge, pickSolid, pickSurfaceMesh,
   faceNormal, faceCenter, setHint, renderInspector, resize, requestRender,
   setScheme, applyScheme, finishDrag, applyTypedDrag, trySplitFacesByEdge, resplitFaceByGraph, resplitFacesAroundEdge, regionShift,
@@ -7468,7 +8042,10 @@ window.__APP = {
   get scheme(){ return scheme; }, get schemePref(){ return schemePref; },
   get camera(){ return camera; },
   faceRectInfo, faceCircleInfo, resizeFaceRect, resizeFaceCircle, setEdgeLength, showFaceDim,
+  showDim, hideDim, dimEval, trianglesOfScene, updateSelBar2: updateSelBar,
 };
+window.__showDim = showDim; window.__hideDim = hideDim;
+
 
 /* =======================================================
    v4.0 CAD 模块：二维绘图 / 修改 / DXF 导入导出 / PNG 出图
@@ -8268,7 +8845,7 @@ const CAD = (function(){
     try {
       const url = cv.toDataURL('image/png');
       const a = document.createElement('a');
-      a.href = url; a.download = `小久念喵CAD_${stamp()}.png`;
+      a.href = url; a.download = `小久念喵喵喵CAD_${stamp()}.png`;
       document.body.appendChild(a); a.click(); a.remove();
       toast('已导出 PNG');
     } catch(e){ toast('PNG 导出失败'); }
@@ -8308,7 +8885,7 @@ const CAD = (function(){
           ST.ents = []; ST.sel.clear(); ST.pend = null; ST.hist = [JSON.stringify([])]; ST.hi = 0;
           renderProp(); fit(); toast('已新建图纸');
         } else if (k === 'open'){ fileEl.click(); }
-        else if (k === 'save'){ saveFile(`小久念喵CAD_${stamp()}.dxf`, dxfText(), 'application/dxf'); }
+        else if (k === 'save'){ saveFile(`小久念喵喵喵CAD_${stamp()}.dxf`, dxfText(), 'application/dxf'); }
         else if (k === 'png'){ exportPNG(); }
         else if (k === 'undo'){ undo(); }
         else if (k === 'redo'){ redo(); }
@@ -8397,9 +8974,9 @@ function lxShow(){ lxEl.classList.add('on'); }
 function lxHide(){ lxEl.classList.remove('on'); lxDlg.classList.remove('on'); }
 window.__showLauncher = lxShow;
 
-function lxDialog(title, body){
+function lxDialog(title, body, footHtml){
   lxDlgBox.innerHTML = `<h3>${title}</h3>${body}
-    <div class="foot"><button class="pri" id="lxOk">知道了</button></div>`;
+    <div class="foot">${footHtml || '<button class="pri" id="lxOk">知道了</button>'}</div>`;
   lxDlg.classList.add('on');
   const ok = document.getElementById('lxOk');
   if (ok) ok.addEventListener('click', () => lxDlg.classList.remove('on'));
@@ -8463,7 +9040,9 @@ function lxHelp(){
     · 选择：左→右窗口（完全框住），右→左交叉（碰到即选）<br>
     · 修改：移动 / 复制拖动、Delete 删除、Ctrl+Z 撤销、Ctrl+Y 重做<br>
     · 文件：DXF 打开 / 保存，PNG 截图；DXF 支持直线、圆、圆弧、多段线</p>
-    <p class="tip"><b>导入规则</b>：.dxf → CAD；.json 工程、.skp/.stl/.obj/.glb/.gltf/.ply/.3mf/.fbx/.dae/.3ds → 3D。.dwg 为封闭格式，请先另存为 .dxf。</p>`);
+    <p class="tip"><b>导入规则</b>：.dxf → CAD；.json 工程、.skp/.stl/.obj/.glb/.gltf/.ply/.3mf/.fbx/.dae/.3ds → 3D。.dwg 为封闭格式，请先另存为 .dxf。<br>
+    <b>导出/转换</b>：STL / OBJ / GLB / FBX / DAE / 3DS / PNG / 工程 JSON；启动界面「转换器」可选目标格式与 SketchUp 版本。.max 与 .skp 为封闭格式，用 FBX / DAE / 3DS 互通。</p>
+    <p class="tip"><b>触控增强</b>：双指轻点 = 撤销，三指轻点 = 重做；尺寸可直接输 1200、1200x600、600+600、120cm。</p>`);
 }
 
 document.querySelectorAll('.lx-card').forEach(b => {
@@ -8486,38 +9065,99 @@ document.querySelectorAll('.lx-top button[data-lx]').forEach(b => {
     if (k === 'options') lxOptions();
     else if (k === 'prefs') lxPrefs();
     else if (k === 'help') lxHelp();
+    else if (k === 'conv') lxConv();
     else if (k === 'import') document.getElementById('lxFile').click();
   });
 });
 
-document.getElementById('lxFile').addEventListener('change', async (e) => {
-  const f = e.target.files && e.target.files[0];
-  e.target.value = '';
-  if (!f) return;
-  const ext = (f.name.split('.').pop() || '').toLowerCase();
+async function openFileObject(f){
+  if (!f) return false;
+  const norm = await normalizeIncoming(f);
+  f = norm.file;
+  const ext = norm.ext || (f.name.split('.').pop() || '').toLowerCase();
   if (ext === 'dxf'){
     const txt = await f.text();
     lxHide();
     CAD.open();
     setTimeout(() => CAD.importText(txt, f.name), 120);
-    return;
+    return true;
+  }
+  if (ext === 'max'){
+    lxDialog('.max 需要先转换', '<p class="tip">.max 是 3ds Max 专有格式，网页 / 手机端无法直接解析。<br>在 3ds Max 里「文件 → 导出」选择 <b>FBX</b>、<b>OBJ</b> 或 <b>3DS</b>，再用这里导入即可，单位和层级都会保留。<br>反过来，本软件可以把模型导出成同样格式，在 Max 里打开继续改。</p>');
+    return false;
   }
   if (ext === 'dwg'){
     lxDialog('DWG 需要先转换', '<p class="tip">DWG 是封闭二进制格式，网页与手机端无法直接解析。请在 CAD 软件里「另存为 DXF（R12/2013 均可）」，再用这里导入，图元会完整保留。</p>');
-    return;
+    return false;
   }
   lxHide();
   if (ext === 'json'){
-    try {
-      const obj = JSON.parse(await f.text());
-      restore(obj);
-      toast('工程已打开');
-    } catch(err){ toast('工程文件解析失败'); }
+    try { restore(JSON.parse(await f.text())); toast('工程已打开'); }
+    catch(err){ toast('工程文件解析失败'); }
   } else {
     await importFiles([f]);
   }
   setTimeout(() => { try { fitView(); } catch(e){} }, 260);
+  return true;
+}
+window.__openFileObject = openFileObject;
+
+document.getElementById('lxFile').addEventListener('change', async (e) => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (f) openFileObject(f);
 });
+
+/* 安卓「用其他应用打开」：原生层把文件落到缓存目录，这里取回流并按类型分流 */
+async function pullAndroidOpenWith(){
+  try {
+    if (!window.AndroidBridge || typeof AndroidBridge.pendingOpen !== 'function') return false;
+    const info = String(AndroidBridge.pendingOpen() || '');
+    if (!info) return false;
+    const parts = info.split('\n');
+    const name = parts[0] || '外部文件';
+    const mime = parts[1] || 'application/octet-stream';
+    const size = parseInt(parts[2] || '0', 10) || 0;
+    const token = parts[3] || '';
+
+    /* v5.2 取回时校验长度：WebView 偶尔把拦截响应截断，截断就重试，避免"导入的文件损坏" */
+    let buf = null, lastErr = '';
+    for (let attempt = 0; attempt < 3; attempt++){
+      try {
+        const r = await fetch('/__openwith?t=' + encodeURIComponent(token || Date.now()), { cache:'no-store' });
+        if (!r.ok){ lastErr = 'HTTP ' + r.status; await new Promise(s => setTimeout(s, 120)); continue; }
+        const ab = await r.arrayBuffer();
+        buf = ab;
+        if (!ab.byteLength){ lastErr = '空文件'; continue; }
+        if (!size || ab.byteLength === size) break;
+        lastErr = `只读到 ${ab.byteLength} / ${size} 字节`;
+        await new Promise(s => setTimeout(s, 150));
+      } catch (e){ lastErr = (e && e.message) || String(e); }
+    }
+    if (!buf || !buf.byteLength){ toast('读取外部文件失败：' + (lastErr || '未知原因')); return false; }
+    if (size && buf.byteLength !== size) toast(`文件只读到 ${buf.byteLength}/${size} 字节，可能不完整`, 3200);
+    try { AndroidBridge.clearPendingOpen(); } catch(e){}
+    const f = new File([buf], name || '外部文件', { type: mime || 'application/octet-stream' });
+    toast('已接收 ' + f.name);
+    return await openFileObject(f);
+  } catch(err){ console.warn('openWith', err); return false; }
+}
+window.__pullAndroidOpenWith = pullAndroidOpenWith;
+
+/* 兜底通道：原生层直接以 base64 传文件（少量小文件时用） */
+window.__openWithFile = function(name, mime, b64){
+  try {
+    const bin = atob(String(b64 || ''));
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    const f = new File([arr], name || '外部文件', { type: mime || 'application/octet-stream' });
+    toast('已接收 ' + f.name);
+    openFileObject(f);
+    return true;
+  } catch(e){ toast('打开失败：' + (e && e.message || e)); return false; }
+};
+
+if (window.AndroidBridge) setTimeout(() => { pullAndroidOpenWith(); }, 1600);
 
 const btnHome = document.getElementById('btnHome');
 if (btnHome) btnHome.addEventListener('click', lxShow);

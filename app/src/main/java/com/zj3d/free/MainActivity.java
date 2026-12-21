@@ -2,6 +2,7 @@ package com.zj3d.free;
 
 import android.app.Activity;
 import android.content.ContentValues;
+import android.database.Cursor;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
@@ -9,6 +10,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.provider.OpenableColumns;
 import android.util.Base64;
 import android.view.View;
 import android.view.ViewGroup;
@@ -24,6 +26,7 @@ import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -32,7 +35,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 小久念喵 · 安卓壳
+ * 小久念喵喵喵 · 安卓壳
  * 页面资源全部在 APK 内（assets/），通过本地假域名服务，保证 ES Module / importmap 正常，
  * 并且完全离线可用；导出文件通过 JS 桥写入系统「下载/小久念喵」目录。
  */
@@ -43,6 +46,15 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
+
+    /* 「用其他应用打开」传进来的文件：先落到缓存，等页面就绪后由 JS 取回 */
+    private File pendingFile;
+    private String pendingName = "";
+    private String pendingMime = "";
+    private long pendingSize = 0L;
+    private String pendingToken = "";
+    /* 小于这个体积直接整块读进内存返回，保证 Content-Length 与内容严格一致 */
+    private static final long INLINE_LIMIT = 48L * 1024 * 1024;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -88,6 +100,13 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onPageFinished(WebView view, String url) {
+                if (pendingFile != null) {
+                    view.evaluateJavascript("window.__pullAndroidOpenWith && window.__pullAndroidOpenWith()", null);
+                }
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri u = request.getUrl();
                 if (u != null && HOST.equals(u.getHost())) return false;
@@ -128,7 +147,103 @@ public class MainActivity extends Activity {
         root.addView(web);
         setContentView(root);
 
+        handleIncoming(getIntent());
         web.loadUrl("https://" + HOST + "/index.html");
+    }
+
+    /* ---------- 「用其他应用打开」接收外部文件 ---------- */
+    private void handleIncoming(Intent intent) {
+        if (intent == null) return;
+        String action = intent.getAction();
+        Uri uri = null;
+        if (Intent.ACTION_VIEW.equals(action)) {
+            uri = intent.getData();
+        } else if (Intent.ACTION_SEND.equals(action)) {
+            uri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+        }
+        if (uri == null) return;
+
+        if ("file".equals(uri.getScheme()) && uri.getPath() != null) {
+            File f = new File(uri.getPath());
+            if (!f.exists()) { toastOnUi("文件不存在：" + f.getName()); return; }
+            pendingFile = f;
+            pendingName = f.getName();
+            pendingMime = intent.getType() != null ? intent.getType() : guessMime(f.getName());
+            pendingSize = f.length();
+            pendingToken = Long.toHexString(System.currentTimeMillis());
+            return;
+        }
+
+        String name = queryName(uri);
+        if (name == null || name.trim().isEmpty()) name = "外部文件";
+        String mime = intent.getType();
+        if (mime == null || mime.isEmpty()) mime = getContentResolver().getType(uri);
+        if (mime == null || mime.isEmpty()) mime = guessMime(name);
+
+        InputStream is = null;
+        FileOutputStream fos = null;
+        try {
+            is = getContentResolver().openInputStream(uri);
+            if (is == null) { toastOnUi("无法读取该文件"); return; }
+            File out = new File(getCacheDir(), "openwith_" + System.currentTimeMillis() + extOf(name));
+            fos = new FileOutputStream(out);
+            byte[] buf = new byte[1 << 16];
+            long total = 0;
+            int n;
+            while ((n = is.read(buf)) > 0) {
+                total += n;
+                if (total > 160L * 1024 * 1024) break;
+                fos.write(buf, 0, n);
+            }
+            fos.flush();
+            pendingFile = out;
+            pendingName = name;
+            pendingMime = mime;
+            pendingSize = out.length();
+            pendingToken = Long.toHexString(System.currentTimeMillis());
+            cleanupOldOpenWith(out);
+        } catch (Exception e) {
+            toastOnUi("读取外部文件失败：" + e.getMessage());
+        } finally {
+            try { if (fos != null) fos.close(); } catch (Exception ignored) {}
+            try { if (is != null) is.close(); } catch (Exception ignored) {}
+        }
+    }
+
+    private String queryName(Uri uri) {
+        Cursor c = null;
+        try {
+            c = getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null);
+            if (c != null && c.moveToFirst()) {
+                int idx = c.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                if (idx >= 0) return c.getString(idx);
+            }
+        } catch (Exception ignored) {
+        } finally {
+            try { if (c != null) c.close(); } catch (Exception ignored) {}
+        }
+        String last = uri.getLastPathSegment();
+        return last == null ? "" : last;
+    }
+
+    private static String extOf(String name) {
+        if (name == null) return "";
+        int i = name.lastIndexOf('.');
+        return i >= 0 ? name.substring(i) : "";
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleIncoming(intent);
+        if (pendingFile != null && web != null) {
+            web.postDelayed(new Runnable() {
+                @Override public void run() {
+                    web.evaluateJavascript("window.__pullAndroidOpenWith && window.__pullAndroidOpenWith()", null);
+                }
+            }, 400);
+        }
     }
 
     /** 把 assets 里的文件当作 https 资源返回，得到正常的 secure origin。 */
@@ -142,11 +257,75 @@ public class MainActivity extends Activity {
         headers.put("Access-Control-Allow-Origin", "*");
         headers.put("Cache-Control", "no-cache");
 
+        if (path.equals("__openwith")) {
+            File f = pendingFile;
+            if (f == null || !f.exists()) {
+                return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", headers, null);
+            }
+            String mime = (pendingMime == null || pendingMime.isEmpty()) ? "application/octet-stream" : pendingMime;
+            long size = f.length();
+            headers.put("Content-Length", String.valueOf(size));
+            headers.put("Accept-Ranges", "none");
+            headers.put("Cache-Control", "no-store");
+            headers.put("X-OpenWith-Token", pendingToken == null ? "" : pendingToken);
+            try {
+                /* 整块读进内存：流式响应在部分 WebView 上会被截断，导致"导入的文件损坏" */
+                if (size <= INLINE_LIMIT) {
+                    byte[] bytes = readAll(f);
+                    if (bytes.length != size) size = bytes.length;
+                    headers.put("Content-Length", String.valueOf(size));
+                    return new WebResourceResponse(mime, null, 200, "OK", headers,
+                            new java.io.ByteArrayInputStream(bytes));
+                }
+                InputStream is = new FileInputStream(f);
+                return new WebResourceResponse(mime, null, 200, "OK", headers, is);
+            } catch (Exception e) {
+                return new WebResourceResponse("text/plain", "utf-8", 500, "Error", headers, null);
+            }
+        }
+
         try {
             InputStream is = getAssets().open(path);
             return new WebResourceResponse(guessMime(path), "utf-8", 200, "OK", headers, is);
         } catch (IOException e) {
             return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", headers, null);
+        }
+    }
+
+    private static byte[] readAll(File f) throws IOException {
+        long len = f.length();
+        if (len > Integer.MAX_VALUE - 16) throw new IOException("文件过大");
+        byte[] out = new byte[(int) len];
+        FileInputStream in = new FileInputStream(f);
+        try {
+            int off = 0;
+            while (off < out.length) {
+                int n = in.read(out, off, out.length - off);
+                if (n <= 0) break;
+                off += n;
+            }
+            if (off == out.length) return out;
+            byte[] cut = new byte[off];
+            System.arraycopy(out, 0, cut, 0, off);
+            return cut;
+        } finally {
+            try { in.close(); } catch (Exception ignored) {}
+        }
+    }
+
+    /** 清掉上一次「用其他应用打开」留下的缓存文件，避免缓存目录越堆越大 */
+    private void cleanupOldOpenWith(File keep) {
+        try {
+            File[] list = getCacheDir().listFiles();
+            if (list == null) return;
+            for (File f : list) {
+                if (f == null || !f.isFile()) continue;
+                if (!f.getName().startsWith("openwith_")) continue;
+                if (keep != null && f.getAbsolutePath().equals(keep.getAbsolutePath())) continue;
+                //noinspection ResultOfMethodCallIgnored
+                f.delete();
+            }
+        } catch (Exception ignored) {
         }
     }
 
@@ -243,7 +422,7 @@ public class MainActivity extends Activity {
                 ContentValues cv = new ContentValues();
                 cv.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
                 cv.put(MediaStore.MediaColumns.MIME_TYPE, mime);
-                cv.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/小久念喵");
+                cv.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/小久念喵喵喵");
                 Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
                 if (uri == null) {
                     return "保存失败：系统未允许写入下载目录";
@@ -253,15 +432,33 @@ public class MainActivity extends Activity {
                 os.write(data);
                 os.flush();
                 os.close();
-                return "已保存到「下载 / 小久念喵 / " + name + "」";
+                return "已保存到「下载 / 小久念喵喵喵 / " + name + "」";
             } catch (Exception e) {
                 return "保存失败：" + e.getMessage();
             }
         }
 
         @JavascriptInterface
+        public String pendingOpen() {
+            if (pendingFile == null || !pendingFile.exists()) return "";
+            /* 4 行：文件名 / MIME / 字节数 / 本次取回用的 token */
+            return pendingName + "\n" + (pendingMime == null ? "" : pendingMime)
+                    + "\n" + pendingFile.length()
+                    + "\n" + (pendingToken == null ? "" : pendingToken);
+        }
+
+        @JavascriptInterface
+        public void clearPendingOpen() {
+            pendingFile = null;
+            pendingName = "";
+            pendingMime = "";
+            pendingSize = 0L;
+            pendingToken = "";
+        }
+
+        @JavascriptInterface
         public String appInfo() {
-            return "小久念喵 · Android " + Build.VERSION.RELEASE;
+            return "小久念喵喵喵 · Android " + Build.VERSION.RELEASE;
         }
     }
 }
